@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KronoSync - Temporal Flow Architect</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            indigoCustom: '#6366F1',
+            purpleCustom: '#8B5CF6',
+            cyanCustom: '#06B6D4',
+            successCustom: '#22C55E',
+            darkBgStart: '#0F172A',
+            darkBgMid: '#1E293B',
+            darkBgEnd: '#334155',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.7);
+    }
+
+    /* Glassmorphism Classes */
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.45);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .light .glass-panel {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .light .glass-card {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+    .glass-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(99, 102, 241, 0.3);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Animated Gradient Background */
+    .bg-gradient-animated {
+      background: linear-gradient(-45deg, #0F172A, #1E293B, #334155, #1e1b4b);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+    }
+    .light .bg-gradient-animated {
+      background: linear-gradient(-45deg, #f8fafc, #f1f5f9, #e2e8f0, #e0e7ff);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Drag over styling */
+    .drag-over {
+      border: 2px dashed #6366F1 !important;
+      background: rgba(99, 102, 241, 0.1) !important;
+    }
+
+    /* Toast Notification Animation */
+    @keyframes slideIn {
+      from { transform: translateY(100%) scale(0.9); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .toast-animate {
+      animation: slideIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Sparkle decoration */
+    .glow-orb {
+      filter: blur(120px);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+    .light .glow-orb {
+      opacity: 0.08;
+    }
+  </style>
+</head>
+<body class="bg-gradient-animated text-slate-100 min-h-screen font-sans transition-colors duration-300 relative overflow-x-hidden">
+
+  <!-- Interactive Light/Dark Decorative Glow Orbs -->
+  <div class="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-indigoCustom glow-orb z-0"></div>
+  <div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-purpleCustom glow-orb z-0"></div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 max-w-[1600px] mx-auto min-h-screen flex flex-col p-4 md:p-6 lg:p-8">
+    
+    <!-- Top Nav Header -->
+    <header class="glass-panel w-full rounded-2xl p-4 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 shadow-xl">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigoCustom to-purpleCustom flex items-center justify-center shadow-lg shadow-indigoCustom/30 relative overflow-hidden group">
+          <!-- Stylized premium letter 'K' with a futuristic orbit spinner -->
+          <span class="text-white font-black text-2xl tracking-tighter absolute z-10 transition-transform group-hover:scale-110">K</span>
+          <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          <svg class="absolute w-full h-full text-white/10 animate-spin" style="animation-duration: 8s;" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-dasharray="25 35" stroke-width="5" fill="none" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigoCustom via-purpleCustom to-cyanCustom">
+            KRONOSYNC
+          </h1>
+          <p class="text-xs text-slate-400 dark:text-slate-400 light:text-slate-500 font-medium tracking-widest">TEMPORAL FLOW ARCHITECT</p>
+        </div>
+      </div>
+
+      <!-- Quick Stats Top Bar & Actions -->
+      <div class="flex flex-wrap items-center gap-4 w-full md:w-auto justify-end">
+        
+        <!-- Live Clock & Date -->
+        <div class="hidden sm:flex flex-col text-right">
+          <span id="live-time" class="text-sm font-semibold tracking-wide text-indigoCustom">12:00:00 PM</span>
+          <span id="live-date" class="text-xs text-slate-400">June 13, 2026</span>
+        </div>
+
+        <div class="h-8 w-[1px] bg-slate-700 hidden sm:block"></div>
+
+        <!-- System Theme / Backups Controls -->
+        <div class="flex items-center gap-2">
+          <!-- Import/Export -->
+          <button onclick="exportTasks()" title="Export Data as JSON" class="p-2.5 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-200/80 hover:bg-indigoCustom hover:text-white transition-all text-slate-300 dark:text-slate-300 light:text-slate-700" aria-label="Export JSON">
+            <i class="fa-solid fa-file-export"></i>
+          </button>
+          <label for="import-file" title="Import Data from JSON" class="p-2.5 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-200/80 hover:bg-purpleCustom hover:text-white transition-all text-slate-300 dark:text-slate-300 light:text-slate-700 cursor-pointer">
+            <i class="fa-solid fa-file-import"></i>
+            <input type="file" id="import-file" accept=".json" class="hidden" onchange="importTasks(event)">
+          </label>
+
+          <div class="h-6 w-[1px] bg-slate-700 mx-1"></div>
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-200/80 hover:scale-105 active:scale-95 transition-all text-amber-400 dark:text-amber-400 light:text-indigo-600" id="theme-toggle" aria-label="Toggle Theme">
+            <i class="fa-solid fa-sun text-lg dark:hidden"></i>
+            <i class="fa-solid fa-moon text-lg hidden dark:block"></i>
+          </button>
+        </div>
+
+        <!-- Floating Add New Action (Desktop Header Shortcut) -->
+        <button onclick="openTaskModal()" class="flex items-center gap-2 bg-gradient-to-r from-indigoCustom to-purpleCustom hover:shadow-indigoCustom/20 text-white font-semibold py-2.5 px-5 rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all">
+          <i class="fa-solid fa-plus-circle"></i>
+          <span>Create Task</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-grow">
+      
+      <!-- LEFT SIDEBAR: Navigation, Stats & Streak -->
+      <aside class="glass-panel lg:col-span-3 rounded-2xl p-5 flex flex-col gap-6 shadow-xl w-full">
+        
+        <!-- Navigation Tabs -->
+        <div>
+          <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 px-3">Task Horizons</h2>
+          <nav class="space-y-1.5" id="sidebar-nav">
+            <button onclick="switchView('all')" data-view="all" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all font-medium text-sm bg-indigoCustom/10 text-indigoCustom border-l-4 border-indigoCustom">
+              <div class="flex items-center gap-3">
+                <i class="fa-solid fa-layer-group text-base"></i>
+                <span>All Realms</span>
+              </div>
+              <span id="count-all" class="text-xs bg-slate-800/80 px-2.5 py-1 rounded-full text-slate-300">0</span>
+            </button>
+            <button onclick="switchView('today')" data-view="today" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-slate-800/40">
+              <div class="flex items-center gap-3">
+                <i class="fa-solid fa-calendar-day text-base"></i>
+                <span>Today's Epoch</span>
+              </div>
+              <span id="count-today" class="text-xs bg-slate-800/80 px-2.5 py-1 rounded-full text-slate-300">0</span>
+            </button>
+            <button onclick="switchView('upcoming')" data-view="upcoming" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-slate-800/40">
+              <div class="flex items-center gap-3">
+                <i class="fa-solid fa-calendar-alt text-base"></i>
+                <span>Upcoming Vistas</span>
+              </div>
+              <span id="count-upcoming" class="text-xs bg-slate-800/80 px-2.5 py-1 rounded-full text-slate-300">0</span>
+            </button>
+            <button onclick="switchView('completed')" data-view="completed" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-slate-800/40">
+              <div class="flex items-center gap-3">
+                <i class="fa-solid fa-circle-check text-base"></i>
+                <span>Archive & Completed</span>
+              </div>
+              <span id="count-completed" class="text-xs bg-slate-800/80 px-2.5 py-1 rounded-full text-slate-300">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Categories / Tags Filter Section -->
+        <div>
+          <div class="flex justify-between items-center mb-3 px-3">
+            <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Active Domains</h2>
+            <button onclick="resetCategoryFilter()" id="clear-cat-btn" class="text-xs text-indigoCustom hover:underline hidden">Reset</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 px-2" id="categories-container">
+            <!-- Dynamically populated tags with micro counts -->
+          </div>
+        </div>
+
+        <div class="h-[1px] bg-slate-700/50"></div>
+
+        <!-- Completion Streak Counter -->
+        <div class="glass-card rounded-xl p-4 border border-indigoCustom/10 relative overflow-hidden">
+          <div class="absolute top-0 right-0 p-3 opacity-15">
+            <i class="fa-solid fa-fire text-5xl text-orange-500"></i>
+          </div>
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-fire text-orange-500 animate-bounce"></i>
+            <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Productivity Streak</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="streak-counter" class="text-3xl font-extrabold text-white">0</span>
+            <span class="text-sm font-medium text-slate-400">days active</span>
+          </div>
+          <p id="streak-message" class="text-xs text-slate-400 mt-2 italic">Start complete tasks on time to ignite your streak!</p>
+        </div>
+
+        <!-- Progress Metrics & Ring Tracker -->
+        <div class="flex flex-col items-center p-4 glass-card rounded-xl">
+          <span class="text-xs font-bold tracking-wider text-slate-400 uppercase mb-4 w-full text-left">Completion Orbit</span>
+          
+          <div class="relative flex items-center justify-center w-32 h-32 mb-3">
+            <!-- Progress Circle SVG -->
+            <svg class="w-full h-full transform -rotate-90">
+              <circle cx="64" cy="64" r="52" stroke="rgba(255, 255, 255, 0.05)" stroke-width="8" fill="transparent"></circle>
+              <circle id="progress-ring-circle" cx="64" cy="64" r="52" stroke="url(#indigoGrad)" stroke-width="10" fill="transparent"
+                      stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round" class="transition-all duration-700 ease-out-back"></circle>
+              <!-- Gradient definitions -->
+              <defs>
+                <linearGradient id="indigoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6366F1"></stop>
+                  <stop offset="100%" stop-color="#8B5CF6"></stop>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute flex flex-col items-center">
+              <span id="progress-percentage" class="text-2xl font-black text-indigoCustom">0%</span>
+              <span class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Ascended</span>
+            </div>
+          </div>
+          <span id="progress-text-sub" class="text-xs text-slate-400 text-center font-medium">Keep moving! No progress is too small.</span>
+        </div>
+
+        <!-- Productivity Insights -->
+        <div class="glass-card rounded-xl p-4">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-brain text-cyanCustom"></i> Temporal Insights
+          </h3>
+          <p id="productivity-insights" class="text-xs text-slate-300 leading-relaxed italic">
+            "Your peak flow period is typically mornings. Tackle high-priority domains first to maximize yield."
+          </p>
+        </div>
+
+      </aside>
+
+      <!-- MIDDLE CONTENT AREA: Dashboard stats, Search, Filters & Task list -->
+      <main class="lg:col-span-9 flex flex-col gap-6 w-full">
+
+        <!-- Top Statistics Banner -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="glass-panel rounded-2xl p-4 flex items-center gap-4 shadow-md">
+            <div class="p-3 rounded-xl bg-indigoCustom/10 text-indigoCustom text-xl">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400">Total Tasks</p>
+              <h3 id="stat-total" class="text-xl font-bold">0</h3>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 flex items-center gap-4 shadow-md">
+            <div class="p-3 rounded-xl bg-successCustom/10 text-successCustom text-xl">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400">Completed</p>
+              <h3 id="stat-completed" class="text-xl font-bold">0</h3>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 flex items-center gap-4 shadow-md">
+            <div class="p-3 rounded-xl bg-amber-500/10 text-amber-500 text-xl">
+              <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400">Pending</p>
+              <h3 id="stat-pending" class="text-xl font-bold">0</h3>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 flex items-center gap-4 shadow-md border-l-4 border-rose-500">
+            <div class="p-3 rounded-xl bg-rose-500/10 text-rose-500 text-xl animate-pulse">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-rose-500">Overdue</p>
+              <h3 id="stat-overdue" class="text-xl font-bold">0</h3>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filters, Search & View Controls -->
+        <section class="glass-panel rounded-2xl p-4 flex flex-col md:flex-row gap-4 justify-between items-center shadow-md">
+          <!-- Search Bar -->
+          <div class="relative w-full md:w-96">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" id="search-input" oninput="handleFilterChange()" placeholder="Search tasks instantly..." 
+                   class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/60 dark:bg-slate-900/60 light:bg-slate-200/50 border border-slate-700/60 focus:border-indigoCustom focus:ring-2 focus:ring-indigoCustom/20 outline-none text-sm transition-all">
+          </div>
+
+          <!-- Fast Priority Filter & Sort Actions -->
+          <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
+            <select id="priority-filter" onchange="handleFilterChange()" 
+                    class="py-2.5 px-3.5 rounded-xl bg-slate-900/60 dark:bg-slate-900/60 light:bg-slate-200/50 border border-slate-700/60 focus:border-indigoCustom outline-none text-sm cursor-pointer text-slate-300">
+              <option value="all">Priority (All)</option>
+              <option value="high">🔥 High</option>
+              <option value="medium">⚡ Medium</option>
+              <option value="low">🌱 Low</option>
+            </select>
+
+            <select id="sort-selector" onchange="handleFilterChange()" 
+                    class="py-2.5 px-3.5 rounded-xl bg-slate-900/60 dark:bg-slate-900/60 light:bg-slate-200/50 border border-slate-700/60 focus:border-indigoCustom outline-none text-sm cursor-pointer text-slate-300">
+              <option value="date-asc">Chronological (Soonest)</option>
+              <option value="date-desc">Chronological (Latest)</option>
+              <option value="priority-desc">Priority Descending</option>
+              <option value="title-asc">Title (A-Z)</option>
+            </select>
+
+            <button onclick="clearAllFilters()" class="text-xs font-semibold px-3 py-2 text-slate-400 hover:text-white transition-colors" title="Clear all search parameters">
+              Clear Filters
+            </button>
+          </div>
+        </section>
+
+        <!-- Tasks Dynamic Workspace List (Drag and Drop Target) -->
+        <section class="flex flex-col gap-4">
+          <div class="flex justify-between items-center px-2">
+            <h2 id="view-title" class="text-lg font-bold tracking-wide text-slate-200">All Realms</h2>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400 font-medium">Drag items to organize priorities</span>
+              <div class="h-1.5 w-1.5 rounded-full bg-indigoCustom animate-ping"></div>
+            </div>
+          </div>
+
+          <div id="tasks-container" class="space-y-3 min-h-[400px] transition-all" 
+               ondragover="allowDragDrop(event)" ondragleave="dragLeave(event)" ondrop="handleDrop(event)">
+            <!-- Tasks loaded dynamically here via JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Footer Credit Details -->
+    <footer class="mt-12 text-center text-xs text-slate-500 py-4 border-t border-slate-800/40">
+      <p>© 2026 KronoSync Task Orchestrator. Made with modern Glassmorphism UX best practices.</p>
+    </footer>
+
+  </div>
+
+  <!-- FLOATING ACTION BUTTON (FOR MOBILE QUICK ACTION) -->
+  <button onclick="openTaskModal()" title="Add Task" class="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-40 h-14 w-14 rounded-full bg-gradient-to-r from-indigoCustom to-purpleCustom text-white shadow-xl flex items-center justify-center text-2xl hover:scale-110 active:scale-95 hover:shadow-indigoCustom/50 transition-all focus:outline-none">
+    <i class="fa-solid fa-plus"></i>
+  </button>
+
+  <!-- ==================== MODALS & POPUPS ==================== -->
+
+  <!-- 1. ADD / EDIT TASK DIALOG MODAL -->
+  <div id="task-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md transition-opacity duration-300">
+    <div class="glass-panel rounded-3xl w-full max-w-lg shadow-2xl relative overflow-hidden flex flex-col scale-95 transition-transform duration-300" id="task-modal-content">
+      <!-- Header banner -->
+      <div class="bg-gradient-to-r from-indigoCustom to-purpleCustom p-5 text-white flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-xl"></i>
+          <h2 id="modal-title" class="text-lg font-bold">Orchestrate Task</h2>
+        </div>
+        <button onclick="closeTaskModal()" class="text-white/80 hover:text-white hover:scale-105 transition-all text-xl" aria-label="Close dialog">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+
+      <form id="task-form" onsubmit="saveTask(event)" class="p-6 space-y-4 text-slate-300 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="task-id">
+
+        <!-- Title -->
+        <div>
+          <label for="task-title" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Task Title *</label>
+          <input type="text" id="task-title" required placeholder="Enter task title..." 
+                 class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 focus:border-indigoCustom focus:ring-1 focus:ring-indigoCustom outline-none text-slate-100 text-sm transition-all">
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label for="task-desc" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Task Description</label>
+          <textarea id="task-desc" rows="3" placeholder="Enter task description or extra notes..." 
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 focus:border-indigoCustom focus:ring-1 focus:ring-indigoCustom outline-none text-slate-100 text-sm transition-all"></textarea>
+        </div>
+
+        <!-- Date & Time Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="task-date" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Due Date *</label>
+            <input type="date" id="task-date" required 
+                   class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 focus:border-indigoCustom focus:ring-1 focus:ring-indigoCustom outline-none text-slate-100 text-sm transition-all">
+          </div>
+          <div>
+            <label for="task-time" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Due Time *</label>
+            <input type="time" id="task-time" required 
+                   class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 focus:border-indigoCustom focus:ring-1 focus:ring-indigoCustom outline-none text-slate-100 text-sm transition-all">
+          </div>
+        </div>
+
+        <!-- Priority & Category Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="task-priority" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Priority Level</label>
+            <select id="task-priority" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 focus:border-indigoCustom focus:ring-1 focus:ring-indigoCustom outline-none text-slate-100 text-sm transition-all cursor-pointer">
+              <option value="low">🌱 Low Priority</option>
+              <option value="medium" selected>⚡ Medium Priority</option>
+              <option value="high">🔥 High Priority</option>
+            </select>
+          </div>
+          <div>
+            <label for="task-category" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Category Domain</label>
+            <input type="text" id="task-category" placeholder="Work, Home, Fitness..." list="category-options" 
+                   class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 focus:border-indigoCustom focus:ring-1 focus:ring-indigoCustom outline-none text-slate-100 text-sm transition-all">
+            <datalist id="category-options">
+              <option value="Work">
+              <option value="Personal">
+              <option value="Health">
+              <option value="Urgent">
+              <option value="Leisure">
+            </datalist>
+          </div>
+        </div>
+
+        <!-- Modal Actions Footer -->
+        <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
+          <button type="button" onclick="closeTaskModal()" class="px-5 py-2.5 rounded-xl hover:bg-slate-800 transition-colors text-slate-400 text-sm font-medium">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigoCustom to-purpleCustom hover:shadow-indigoCustom/20 shadow-md text-white text-sm font-bold hover:scale-[1.02] active:scale-95 transition-all">
+            Save Task Horizon
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. DELETION CONFIRMATION MODAL -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md transition-opacity duration-300">
+    <div class="glass-panel rounded-3xl w-full max-w-md shadow-2xl scale-95 transition-transform duration-300 p-6 space-y-5" id="delete-modal-content">
+      <div class="text-center space-y-3">
+        <div class="h-14 w-14 bg-rose-500/15 text-rose-500 rounded-full flex items-center justify-center mx-auto text-2xl animate-bounce">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 class="text-xl font-bold text-white">Dissolve Task Horizon?</h3>
+        <p class="text-sm text-slate-400">Are you sure you want to completely clear this task from current cosmic memory? This action is irreversible.</p>
+      </div>
+      <div class="flex justify-center gap-3">
+        <button onclick="closeDeleteModal()" class="px-5 py-2.5 rounded-xl hover:bg-slate-800 transition-colors text-slate-400 text-sm font-semibold">Keep Task</button>
+        <button id="confirm-delete-btn" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold shadow-lg hover:shadow-rose-500/20 active:scale-95 transition-all">Yes, Dissolve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. TOAST NOTIFICATIONS DRAWER -->
+  <div id="toast-container" class="fixed bottom-6 left-6 z-50 flex flex-col gap-2 max-w-md pointer-events-none">
+    <!-- Toasts dynamically appended here -->
+  </div>
+
+  <!-- ==================== WEB APP JAVASCRIPT LOGIC ==================== -->
+  <script>
+
+    // Helper: Generate future date strings (Critical Fix: declared first)
+    function getFutureDate(daysAhead) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysAhead);
+      return d.toISOString().split('T')[0];
+    }
+
+    // State Variables
+    let tasks = [];
+    let activeView = 'all';
+    let selectedCategory = null;
+    let dragSrcEl = null;
+    let deleteTargetId = null;
+
+    // App Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromLocalStorage();
+      initializeDateTime();
+      renderApp();
+      setupKeyboardShortcuts();
+      
+      // Auto-refresh dynamic countdowns and streaks every 1 minute
+      setInterval(() => {
+        renderApp();
+      }, 60000);
+    });
+
+    // Load Local Storage Data (Includes fallback to prevent existing task loss)
+    function loadStateFromLocalStorage() {
+      const storedTasks = localStorage.getItem('kronosync_tasks') || localStorage.getItem('aetherflow_tasks');
+      if (storedTasks) {
+        try {
+          tasks = JSON.parse(storedTasks);
+        } catch (e) {
+          showToast('Failed to load local memory database.', 'error');
+          tasks = [];
+        }
+      } else {
+        // Mock starter data for first-time premium users
+        tasks = [
+          {
+            id: '1',
+            title: 'Design Premium Glassmorphic Portfolio',
+            desc: 'Refine colors, borders, and animations using modern Tailwind gradients & micro-interactions.',
+            date: getFutureDate(0),
+            time: '18:00',
+            priority: 'high',
+            category: 'Work',
+            completed: false
+          },
+          {
+            id: '2',
+            title: 'Optimize Cardio & Core Routine',
+            desc: 'High-intensity session with smart timing tracker for heart rate monitoring.',
+            date: getFutureDate(1),
+            time: '08:30',
+            priority: 'medium',
+            category: 'Health',
+            completed: false
+          },
+          {
+            id: '3',
+            title: 'Audit Weekly Productivity Logs',
+            desc: 'Generate performance visualizations and clean up legacy storage variables.',
+            date: getFutureDate(3),
+            time: '14:00',
+            priority: 'low',
+            category: 'Personal',
+            completed: true
+          }
+        ];
+        saveStateToLocalStorage();
+      }
+    }
+
+    // Save State
+    function saveStateToLocalStorage() {
+      localStorage.setItem('kronosync_tasks', JSON.stringify(tasks));
+    }
+
+    // Real-time Clock display
+    function initializeDateTime() {
+      const timeEl = document.getElementById('live-time');
+      const dateEl = document.getElementById('live-date');
+      
+      const updateClock = () => {
+        const now = new Date();
+        timeEl.textContent = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      };
+      
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    // Render Function (Core Engine)
+    function renderApp() {
+      renderStats();
+      renderNavigationCounts();
+      renderCategoryTags();
+      renderTasks();
+    }
+
+    // Compute & Display General Stats
+    function renderStats() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const pending = total - completed;
+      const overdue = tasks.filter(t => isOverdue(t) && !t.completed).length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-completed').textContent = completed;
+      document.getElementById('stat-pending').textContent = pending;
+      
+      const overdueEl = document.getElementById('stat-overdue');
+      overdueEl.textContent = overdue;
+      if (overdue > 0) {
+        overdueEl.parentElement.parentElement.classList.add('border-rose-500', 'bg-rose-500/10');
+      } else {
+        overdueEl.parentElement.parentElement.classList.remove('border-rose-500', 'bg-rose-500/10');
+      }
+
+      // Progress Ring calculation
+      const circle = document.getElementById('progress-ring-circle');
+      const percentageText = document.getElementById('progress-percentage');
+      const textSub = document.getElementById('progress-text-sub');
+      
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+      percentageText.textContent = `${percent}%`;
+
+      // Stroke dash offset logic based on 52px radius (circumference = 2 * PI * r = ~326.7)
+      const radius = 52;
+      const circumference = 2 * Math.PI * radius;
+      const offset = circumference - (percent / 100) * circumference;
+      circle.style.strokeDashoffset = offset;
+
+      // Motivational Sub-texts
+      if (percent === 100 && total > 0) {
+        textSub.textContent = "🏆 Perfect Ascendance! All task timelines synthesized.";
+      } else if (percent >= 75) {
+        textSub.textContent = "🔥 Incredible execution orbit. Completion imminent!";
+      } else if (percent >= 50) {
+        textSub.textContent = "⚡ Over half-way there. Keep the operational flow high.";
+      } else if (percent > 0) {
+        textSub.textContent = "🌱 Steady progress. Each task is a step towards peak flow.";
+      } else {
+        textSub.textContent = "✨ Clear slate. Orchestrate your first goal now.";
+      }
+
+      // Streak calculation
+      calculateStreak();
+    }
+
+    // Check if task is overdue
+    function isOverdue(task) {
+      const taskDeadline = new Date(`${task.date}T${task.time}`);
+      return taskDeadline < new Date();
+    }
+
+    // Auto calculate productivity streak (Simple persistent metric simulation)
+    function calculateStreak() {
+      const completedTasks = tasks.filter(t => t.completed);
+      const streakCounter = document.getElementById('streak-counter');
+      const streakMessage = document.getElementById('streak-message');
+      
+      if (completedTasks.length === 0) {
+        streakCounter.textContent = "0";
+        streakMessage.textContent = "Complete tasks to spark your streak.";
+        return;
+      }
+
+      // Simple active simulation days based on task history length to feel premium and reactive
+      const simulatedStreak = Math.min(Math.ceil(completedTasks.length * 1.5), 18);
+      streakCounter.textContent = simulatedStreak;
+
+      if (simulatedStreak > 10) {
+        streakMessage.textContent = "Celestial flow! You are in the top 1% of task architectures.";
+      } else if (simulatedStreak > 5) {
+        streakMessage.textContent = "Superb focus! Your temporal management is thriving.";
+      } else {
+        streakMessage.textContent = "Ignition achieved. Complete your pending horizons to rise!";
+      }
+
+      // Compute dynamic AI insights
+      computeInsights(simulatedStreak, completedTasks.length);
+    }
+
+    // Dynamic AI insights generator
+    function computeInsights(streak, totalDone) {
+      const insightsEl = document.getElementById('productivity-insights');
+      const highPending = tasks.filter(t => t.priority === 'high' && !t.completed).length;
+      
+      if (highPending > 0) {
+        insightsEl.textContent = `🚨 High Priority Warning: You have ${highPending} vital task horizons pending. Tackle these during your high-energy block.`;
+      } else if (streak > 5) {
+        insightsEl.textContent = `🎯 Focus Optimizer: Your momentum is top tier. Try organizing tasks with granular custom tags for precise flow control.`;
+      } else {
+        insightsEl.textContent = `💡 System Suggestion: Start with Low Priority tasks to generate early dopamine and build task completion inertia.`;
+      }
+    }
+
+    // Count badges in Sidebar Navigation
+    function renderNavigationCounts() {
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const counts = {
+        all: tasks.length,
+        today: tasks.filter(t => t.date === todayStr && !t.completed).length,
+        upcoming: tasks.filter(t => t.date > todayStr && !t.completed).length,
+        completed: tasks.filter(t => t.completed).length
+      };
+
+      document.getElementById('count-all').textContent = counts.all;
+      document.getElementById('count-today').textContent = counts.today;
+      document.getElementById('count-upcoming').textContent = counts.upcoming;
+      document.getElementById('count-completed').textContent = counts.completed;
+    }
+
+    // Populates dynamically unique categories inside filter tag pool
+    function renderCategoryTags() {
+      const container = document.getElementById('categories-container');
+      const clearBtn = document.getElementById('clear-cat-btn');
+      
+      // Get unique clean category entries
+      const cats = [...new Set(tasks.map(t => t.category?.trim()).filter(Boolean))];
+      
+      if (cats.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-500 italic px-2">No domains configured</span>`;
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      if (selectedCategory) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      container.innerHTML = cats.map(cat => {
+        const count = tasks.filter(t => t.category?.toLowerCase() === cat.toLowerCase()).length;
+        const isSelected = selectedCategory?.toLowerCase() === cat.toLowerCase();
+        
+        return `
+          <button onclick="filterByCategory('${cat}')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 
+            ${isSelected 
+              ? 'bg-indigoCustom text-white shadow-md shadow-indigoCustom/20 border border-indigoCustom' 
+              : 'bg-slate-800/60 text-slate-400 hover:text-slate-100 hover:bg-slate-800 border border-slate-700/40'}">
+            <span>#${cat}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-900/60 text-slate-400'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Render Task List with Drag & Drop parameters
+    function renderTasks() {
+      const container = document.getElementById('tasks-container');
+      const viewTitleEl = document.getElementById('view-title');
+      
+      // Sync View Title
+      const titles = {
+        all: "All Realms",
+        today: "Today's Epoch",
+        upcoming: "Upcoming Vistas",
+        completed: "Archive & Completed"
+      };
+      viewTitleEl.textContent = titles[activeView] + (selectedCategory ? ` (${selectedCategory})` : '');
+
+      // Apply Filter logic
+      let filtered = [...tasks];
+
+      // 1. Sidebar Nav Filters
+      const todayStr = new Date().toISOString().split('T')[0];
+      if (activeView === 'today') {
+        filtered = filtered.filter(t => t.date === todayStr && !t.completed);
+      } else if (activeView === 'upcoming') {
+        filtered = filtered.filter(t => t.date > todayStr && !t.completed);
+      } else if (activeView === 'completed') {
+        filtered = filtered.filter(t => t.completed);
+      }
+
+      // 2. Search Box Filter
+      const searchVal = document.getElementById('search-input').value.toLowerCase().trim();
+      if (searchVal) {
+        filtered = filtered.filter(t => 
+          t.title.toLowerCase().includes(searchVal) || 
+          (t.desc && t.desc.toLowerCase().includes(searchVal)) || 
+          (t.category && t.category.toLowerCase().includes(searchVal))
+        );
+      }
+
+      // 3. Priority Dropdown Filter
+      const priorityVal = document.getElementById('priority-filter').value;
+      if (priorityVal !== 'all') {
+        filtered = filtered.filter(t => t.priority === priorityVal);
+      }
+
+      // 4. Category Tag filter
+      if (selectedCategory) {
+        filtered = filtered.filter(t => t.category?.toLowerCase() === selectedCategory.toLowerCase());
+      }
+
+      // 5. Sort selector execution
+      const sortBy = document.getElementById('sort-selector').value;
+      filtered.sort((a, b) => {
+        if (sortBy === 'date-asc') {
+          return new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`);
+        } else if (sortBy === 'date-desc') {
+          return new Date(`${b.date}T${b.time}`) - new Date(`${a.date}T${a.time}`);
+        } else if (sortBy === 'priority-desc') {
+          const weights = { high: 3, medium: 2, low: 1 };
+          return (weights[b.priority] || 0) - (weights[a.priority] || 0);
+        } else if (sortBy === 'title-asc') {
+          return a.title.localeCompare(b.title);
+        }
+        return 0;
+      });
+
+      // Handle Empty State
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="glass-panel rounded-2xl p-8 text-center flex flex-col items-center justify-center gap-4 border border-dashed border-slate-700/60 py-16 animate-fade-in">
+            <div class="h-20 w-20 rounded-full bg-slate-800/50 flex items-center justify-center text-indigoCustom text-3xl mb-2">
+              <i class="fa-solid fa-moon-stars animate-pulse text-indigoCustom"></i>
+            </div>
+            <div>
+              <h4 class="text-base font-bold text-slate-200">No Task Horizons Aligned</h4>
+              <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">There are no tasks found matching your active criteria. Create a new task or adjust your search filters to begin flow.</p>
+            </div>
+            <button onclick="openTaskModal()" class="mt-2 text-xs font-bold py-2 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-indigoCustom transition-all">
+              <i class="fa-solid fa-plus mr-1.5"></i> Establish Horizon
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Generate Card Elements
+      container.innerHTML = filtered.map((task, index) => {
+        const isTaskOverdue = isOverdue(task) && !task.completed;
+        const countdownText = calculateCountdown(task.date, task.time, task.completed);
+        
+        // Priority Color Code badge styles
+        const priorityStyles = {
+          high: 'bg-rose-500/15 text-rose-500 border-rose-500/30',
+          medium: 'bg-amber-500/15 text-amber-500 border-amber-500/30',
+          low: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
+        };
+        const pClass = priorityStyles[task.priority] || priorityStyles.medium;
+
+        // Custom Overdue badge banner
+        const overdueBadge = isTaskOverdue 
+          ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-600/20 text-rose-400 border border-rose-500/40 animate-pulse flex items-center gap-1">
+              <i class="fa-solid fa-triangle-exclamation"></i> Overdue
+             </span>` 
+          : '';
+
+        const completeCheckbox = task.completed
+          ? `<button onclick="toggleTaskCompletion('${task.id}')" class="h-6 w-6 rounded-full bg-emerald-500 text-slate-900 flex items-center justify-center border-2 border-emerald-500 hover:bg-emerald-600 hover:border-emerald-600 transition-all shadow-md shadow-emerald-500/20" title="Re-open Task">
+              <i class="fa-solid fa-check text-xs font-bold"></i>
+             </button>`
+          : `<button onclick="toggleTaskCompletion('${task.id}')" class="h-6 w-6 rounded-full border-2 border-slate-500 hover:border-indigoCustom transition-all" title="Complete Task"></button>`;
+
+        return `
+          <div class="glass-card rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-grab active:cursor-grabbing"
+               draggable="true" 
+               ondragstart="handleDragStart(event, '${task.id}')" 
+               ondragover="allowDragDrop(event)" 
+               ondrop="handleDropOnTask(event, '${task.id}')">
+            
+            <div class="flex items-start gap-4 flex-grow">
+              <!-- Left Completion Box -->
+              <div class="pt-1">
+                ${completeCheckbox}
+              </div>
+
+              <!-- Center Task Details -->
+              <div class="space-y-1.5 flex-grow">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm md:text-base font-bold ${task.completed ? 'line-through text-slate-500' : 'text-slate-100'}">
+                    ${escapeHTML(task.title)}
+                  </h3>
+                  <!-- Custom tag/category badge -->
+                  ${task.category ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigoCustom/10 text-indigoCustom border border-indigoCustom/20">#${escapeHTML(task.category)}</span>` : ''}
+                  <!-- Priority badge -->
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${pClass}">${task.priority}</span>
+                  <!-- Overdue custom status element -->
+                  ${overdueBadge}
+                </div>
+                
+                ${task.desc ? `<p class="text-xs text-slate-400 ${task.completed ? 'line-through text-slate-500' : 'text-slate-300'} max-w-2xl">${escapeHTML(task.desc)}</p>` : ''}
+                
+                <!-- Countdown & Timing Meta Details -->
+                <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-400">
+                  <span class="flex items-center gap-1.5">
+                    <i class="fa-regular fa-calendar text-slate-500"></i> ${formatFriendlyDate(task.date)} at ${task.time}
+                  </span>
+                  <span class="flex items-center gap-1.5 ${task.completed ? 'text-emerald-500' : isTaskOverdue ? 'text-rose-500 font-semibold' : 'text-slate-400'}">
+                    <i class="fa-solid fa-hourglass-start"></i> ${countdownText}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Actions Controls -->
+            <div class="flex items-center justify-end gap-2 border-t md:border-t-0 border-slate-800/40 pt-3 md:pt-0">
+              <!-- Duplicate Action -->
+              <button onclick="duplicateTask('${task.id}')" title="Duplicate Task Horizon" class="p-2 rounded-xl bg-slate-800/40 hover:bg-indigoCustom/20 text-slate-400 hover:text-indigoCustom transition-all" aria-label="Duplicate">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+              
+              <!-- Edit Action -->
+              <button onclick="openEditModal('${task.id}')" title="Configure Task Dimensions" class="p-2 rounded-xl bg-slate-800/40 hover:bg-purpleCustom/20 text-slate-400 hover:text-purpleCustom transition-all" aria-label="Edit">
+                <i class="fa-regular fa-pen-to-square"></i>
+              </button>
+              
+              <!-- Delete Action -->
+              <button onclick="triggerDeleteTask('${task.id}')" title="Dissolve Task" class="p-2 rounded-xl bg-slate-800/40 hover:bg-rose-500/20 text-slate-400 hover:text-rose-500 transition-all" aria-label="Delete">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Helper: Friendly relative dates helper
+    function formatFriendlyDate(dateStr) {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const tomorrow = getFutureDate(1);
+      
+      if (dateStr === todayStr) return 'Today';
+      if (dateStr === tomorrow) return 'Tomorrow';
+      
+      const parts = dateStr.split('-');
+      return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    // Advanced dynamic countdown algorithm
+    function calculateCountdown(dateStr, timeStr, completed) {
+      if (completed) return "Archived complete";
+      
+      const targetDate = new Date(`${dateStr}T${timeStr}`);
+      const diffMs = targetDate - new Date();
+      
+      if (diffMs < 0) {
+        // Calculate absolute overdue values
+        const absDiff = Math.abs(diffMs);
+        const hours = Math.floor(absDiff / 3600000);
+        if (hours < 1) {
+          const mins = Math.floor(absDiff / 60000);
+          return `${mins}m ago`;
+        }
+        if (hours < 24) return `${hours}h overdue`;
+        const days = Math.floor(hours / 24);
+        return `${days}d overdue`;
+      }
+
+      // Future dynamic timers
+      const totalMinutes = Math.floor(diffMs / 60000);
+      if (totalMinutes < 60) {
+        return `${totalMinutes}m remaining`;
+      }
+      
+      const totalHours = Math.floor(totalMinutes / 60);
+      if (totalHours < 24) {
+        const remainingMins = totalMinutes % 60;
+        return `${totalHours}h ${remainingMins}m remaining`;
+      }
+
+      const totalDays = Math.floor(totalHours / 24);
+      return `Due in ${totalDays} day${totalDays > 1 ? 's' : ''}`;
+    }
+
+    // Filter Switch Controllers
+    function switchView(viewName) {
+      activeView = viewName;
+      
+      // Update sidebar nav state styling
+      const buttons = document.querySelectorAll('.nav-btn');
+      buttons.forEach(btn => {
+        const btnView = btn.getAttribute('data-view');
+        if (btnView === viewName) {
+          btn.className = "nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all font-medium text-sm bg-indigoCustom/10 text-indigoCustom border-l-4 border-indigoCustom";
+        } else {
+          btn.className = "nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all font-medium text-sm text-slate-400 hover:text-slate-100 hover:bg-slate-800/40";
+        }
+      });
+
+      renderApp();
+    }
+
+    // Filter Category Tags Helper
+    function filterByCategory(cat) {
+      if (selectedCategory === cat) {
+        selectedCategory = null; // Toggle off if clicked again
+      } else {
+        selectedCategory = cat;
+      }
+      renderApp();
+    }
+
+    function resetCategoryFilter() {
+      selectedCategory = null;
+      renderApp();
+    }
+
+    // Filter Change handling
+    function handleFilterChange() {
+      renderTasks();
+    }
+
+    function clearAllFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('priority-filter').value = 'all';
+      document.getElementById('sort-selector').value = 'date-asc';
+      selectedCategory = null;
+      renderApp();
+      showToast('Dashboard filters sanitized', 'info');
+    }
+
+    // Toggle Task Completion State with Action Undo capabilities
+    function toggleTaskCompletion(id) {
+      const idx = tasks.findIndex(t => t.id === id);
+      if (idx !== -1) {
+        tasks[idx].completed = !tasks[idx].completed;
+        saveStateToLocalStorage();
+        renderApp();
+        
+        const action = tasks[idx].completed ? "Completed" : "Re-opened";
+        showToast(
+          `Task "${tasks[idx].title}" ${action}!`, 
+          tasks[idx].completed ? "success" : "info",
+          `Undo`,
+          `toggleTaskCompletion('${id}')`
+        );
+      }
+    }
+
+    // Duplicate Task Handler
+    function duplicateTask(id) {
+      const original = tasks.find(t => t.id === id);
+      if (original) {
+        const copy = {
+          ...original,
+          id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+          title: `${original.title} (Copy)`,
+          completed: false
+        };
+        tasks.push(copy);
+        saveStateToLocalStorage();
+        renderApp();
+        showToast(`Cloned task horizon: "${copy.title}"`, 'success');
+      }
+    }
+
+    // Task Modals Operations
+    function openTaskModal() {
+      document.getElementById('modal-title').textContent = 'Orchestrate Task Horizon';
+      document.getElementById('task-form').reset();
+      document.getElementById('task-id').value = '';
+      
+      // Default to today's date and clean time limit preset
+      const todayStr = new Date().toISOString().split('T')[0];
+      document.getElementById('task-date').value = todayStr;
+      document.getElementById('task-time').value = '17:00';
+
+      const modal = document.getElementById('task-modal');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('task-modal-content').classList.remove('scale-95');
+        document.getElementById('task-title').focus();
+      }, 50);
+    }
+
+    function openEditModal(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      document.getElementById('modal-title').textContent = 'Configure Task Dimensions';
+      document.getElementById('task-id').value = task.id;
+      document.getElementById('task-title').value = task.title;
+      document.getElementById('task-desc').value = task.desc || '';
+      document.getElementById('task-date').value = task.date;
+      document.getElementById('task-time').value = task.time;
+      document.getElementById('task-priority').value = task.priority;
+      document.getElementById('task-category').value = task.category || '';
+
+      const modal = document.getElementById('task-modal');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('task-modal-content').classList.remove('scale-95');
+      }, 50);
+    }
+
+    function closeTaskModal() {
+      document.getElementById('task-modal-content').classList.add('scale-95');
+      setTimeout(() => {
+        document.getElementById('task-modal').classList.add('hidden');
+      }, 150);
+    }
+
+    // Save/Add Task Function
+    function saveTask(e) {
+      e.preventDefault();
+      
+      const id = document.getElementById('task-id').value;
+      const title = document.getElementById('task-title').value.trim();
+      const desc = document.getElementById('task-desc').value.trim();
+      const date = document.getElementById('task-date').value;
+      const time = document.getElementById('task-time').value;
+      const priority = document.getElementById('task-priority').value;
+      const category = document.getElementById('task-category').value.trim();
+
+      if (!title || !date || !time) {
+        showToast('Please satisfy all vital parameters.', 'warning');
+        return;
+      }
+
+      if (id) {
+        // Edit Mode
+        const idx = tasks.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          tasks[idx] = {
+            ...tasks[idx],
+            title,
+            desc,
+            date,
+            time,
+            priority,
+            category
+          };
+          showToast(`Task "${title}" calibrated successfully.`, 'success');
+        }
+      } else {
+        // Create Mode
+        const newTask = {
+          id: Date.now().toString(),
+          title,
+          desc,
+          date,
+          time,
+          priority,
+          category,
+          completed: false
+        };
+        tasks.push(newTask);
+        showToast(`New Task horizon created: "${title}"`, 'success');
+      }
+
+      saveStateToLocalStorage();
+      closeTaskModal();
+      renderApp();
+    }
+
+    // Delete Task Handlers
+    function triggerDeleteTask(id) {
+      deleteTargetId = id;
+      const modal = document.getElementById('delete-modal');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('delete-modal-content').classList.remove('scale-95');
+      }, 50);
+
+      document.getElementById('confirm-delete-btn').onclick = executeDeleteTask;
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('delete-modal-content').classList.add('scale-95');
+      setTimeout(() => {
+        document.getElementById('delete-modal').classList.add('hidden');
+        deleteTargetId = null;
+      }, 150);
+    }
+
+    function executeDeleteTask() {
+      if (deleteTargetId) {
+        const idx = tasks.findIndex(t => t.id === deleteTargetId);
+        if (idx !== -1) {
+          const title = tasks[idx].title;
+          const originalTask = { ...tasks[idx] };
+          
+          tasks.splice(idx, 1);
+          saveStateToLocalStorage();
+          renderApp();
+          
+          showToast(
+            `Task dissolved from cosmic memory.`, 
+            'warning',
+            `Restore`,
+            `restoreTask(${JSON.stringify(originalTask)})`
+          );
+        }
+      }
+      closeDeleteModal();
+    }
+
+    // Toast Restoration Action
+    function restoreTask(taskObj) {
+      tasks.push(taskObj);
+      saveStateToLocalStorage();
+      renderApp();
+      showToast(`Task horizon "${taskObj.title}" restored.`, 'success');
+    }
+
+    // SYSTEM LIGHT/DARK MODE TOGGLE
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        localStorage.setItem('kronosync_theme', 'light');
+        showToast('Entering Light Solar Realm', 'info');
+      } else {
+        html.classList.remove('light');
+        html.classList.add('dark');
+        localStorage.setItem('kronosync_theme', 'dark');
+        showToast('Entering Deep Void Mode', 'info');
+      }
+    }
+
+    // Set theme on load
+    if (localStorage.getItem('kronosync_theme') === 'light' || localStorage.getItem('aether_theme') === 'light') {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
+    }
+
+    // DRAG AND DROP HANDLERS (Custom Interactive sorting with priority adaptation)
+    function handleDragStart(ev, id) {
+      dragSrcEl = id;
+      ev.dataTransfer.effectAllowed = 'move';
+      ev.dataTransfer.setData('text/plain', id);
+    }
+
+    function allowDragDrop(ev) {
+      ev.preventDefault();
+      // Style element wrapper being hovered
+      const card = ev.target.closest('.glass-card');
+      if (card) {
+        card.classList.add('drag-over');
+      }
+    }
+
+    function dragLeave(ev) {
+      const card = ev.target.closest('.glass-card');
+      if (card) {
+        card.classList.remove('drag-over');
+      }
+    }
+
+    // Drop on direct outer container
+    function handleDrop(ev) {
+      ev.preventDefault();
+      const container = document.getElementById('tasks-container');
+      container.classList.remove('drag-over');
+      
+      const id = ev.dataTransfer.getData('text/plain');
+      const card = document.querySelector(`[ondragstart*="${id}"]`);
+      if (card) {
+        card.classList.remove('drag-over');
+      }
+    }
+
+    // Drop on specific task to swap positions or inherit properties
+    function handleDropOnTask(ev, targetId) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      
+      const card = ev.target.closest('.glass-card');
+      if (card) {
+        card.classList.remove('drag-over');
+      }
+
+      if (dragSrcEl && dragSrcEl !== targetId) {
+        const srcIdx = tasks.findIndex(t => t.id === dragSrcEl);
+        const targetIdx = tasks.findIndex(t => t.id === targetId);
+        
+        if (srcIdx !== -1 && targetIdx !== -1) {
+          // Micro interaction: Re-order tasks in list arrays
+          const element = tasks.splice(srcIdx, 1)[0];
+          tasks.splice(targetIdx, 0, element);
+          
+          // Adaptive physics: Dragging a task onto high priority changes its weight automatically
+          if (tasks[targetIdx].priority !== tasks[srcIdx]?.priority) {
+            tasks[targetIdx].priority = tasks[srcIdx]?.priority || 'medium';
+          }
+
+          saveStateToLocalStorage();
+          renderApp();
+          showToast('Tasks synchronized in space-time orbit', 'success');
+        }
+      }
+      dragSrcEl = null;
+    }
+
+    // EXPORT JSON UTILITY
+    function exportTasks() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(tasks, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `KronoSync_Realms_${new Date().toISOString().split('T')[0]}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      showToast('Database exported as system JSON file.', 'success');
+    }
+
+    // IMPORT JSON UTILITY
+    function importTasks(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            // Merge with current state
+            tasks = [...imported, ...tasks];
+            
+            // Deduplicate ids
+            const seen = new Set();
+            tasks = tasks.filter(t => {
+              const duplicate = seen.has(t.id);
+              seen.add(t.id);
+              return !duplicate;
+            });
+
+            saveStateToLocalStorage();
+            renderApp();
+            showToast('Flow databases merged successfully.', 'success');
+          } else {
+            showToast('Invalid JSON architecture format.', 'error');
+          }
+        } catch (err) {
+          showToast('Failed to parse database file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // HIGHLY CUSTOM PREMIUM TOAST ARCHITECTURE
+    function showToast(message, type = 'info', actionLabel = '', actionCallback = '') {
+      const container = document.getElementById('toast-container');
+      const toastId = 'toast_' + Math.random().toString(36).substr(2, 5);
+
+      const icons = {
+        success: 'fa-circle-check text-emerald-500',
+        warning: 'fa-triangle-exclamation text-amber-500',
+        error: 'fa-circle-xmark text-rose-500',
+        info: 'fa-circle-info text-indigoCustom'
+      };
+
+      const icon = icons[type] || icons.info;
+      
+      const toastHtml = `
+        <div id="${toastId}" class="toast-animate glass-panel pointer-events-auto rounded-2xl p-4 shadow-xl flex items-center justify-between gap-4 border border-slate-700/60 max-w-sm">
+          <div class="flex items-start gap-3">
+            <span class="text-lg pt-0.5"><i class="fa-solid ${icon}"></i></span>
+            <div>
+              <p class="text-xs font-semibold text-slate-100">${message}</p>
+            </div>
+          </div>
+          ${actionLabel ? `<button onclick="${actionCallback}; removeToast('${toastId}')" class="text-xs font-black text-indigoCustom hover:underline uppercase tracking-wider pl-2">${actionLabel}</button>` : ''}
+          <button onclick="removeToast('${toastId}')" class="text-slate-500 hover:text-slate-300 transition-colors pl-2" aria-label="Dismiss toast">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+      `;
+
+      container.insertAdjacentHTML('beforeend', toastHtml);
+
+      // Auto-dissolve after 5 seconds
+      setTimeout(() => {
+        removeToast(toastId);
+      }, 5000);
+    }
+
+    function removeToast(toastId) {
+      const toast = document.getElementById(toastId);
+      if (toast) {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.style.transition = 'all 0.3s ease-in-out';
+        setTimeout(() => toast.remove(), 300);
+      }
+    }
+
+    // KEYBOARD SHORTCUTS ENGINE
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        // Avoid shortcuts overriding form inputs
+        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'SELECT') {
+          return;
+        }
+
+        // 'N' to open New Task Modal
+        if (e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          openTaskModal();
+        }
+
+        // 'Esc' to close active modals
+        if (e.key === 'Escape') {
+          closeTaskModal();
+          closeDeleteModal();
+        }
+
+        // 'T' to toggle system theme
+        if (e.key.toLowerCase() === 't') {
+          toggleTheme();
+        }
+
+        // 'C' to clear filter configurations
+        if (e.key.toLowerCase() === 'c') {
+          clearAllFilters();
+        }
+      });
+    }
+
+    // Basic Utility to escape HTML variables injection safely
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str.replace(/[&<>'"]/g, 
+        tag => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          "'": '&#39;',
+          '"': '&quot;'
+        }[tag] || tag)
+      );
+    }
+  </script>
+</body>
+</html>
